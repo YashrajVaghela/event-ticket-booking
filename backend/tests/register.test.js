@@ -28,4 +28,12 @@ describe('POST /api/auth/register', () => {
     expect(response.body.message).toBe('Email is already registered');
   });
 
+    it('rejects a request with missing fields', async () => {
+    const response = await request(app)
+      .post('/api/auth/register')
+      .send({ email: 'asha@example.com' });
+
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe('Name, email and password are required');
+  });
 });
