@@ -19,16 +19,17 @@ describe('POST /api/auth/register', () => {
     expect(response.body.user.passwordHash).toBeUndefined();
   });
 
-    it('rejects an email that is already registered', async () => {
+  it('rejects an email that is already registered', async () => {
     const user = { name: 'Asha', email: 'asha@example.com', password: 'secret123' };
-   
+    await request(app).post('/api/auth/register').send(user);
+
     const response = await request(app).post('/api/auth/register').send(user);
 
     expect(response.status).toBe(409);
     expect(response.body.message).toBe('Email is already registered');
   });
 
-    it('rejects a request with missing fields', async () => {
+  it('rejects a request with missing fields', async () => {
     const response = await request(app)
       .post('/api/auth/register')
       .send({ email: 'asha@example.com' });
