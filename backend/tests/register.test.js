@@ -18,4 +18,14 @@ describe('POST /api/auth/register', () => {
     expect(response.body.user.role).toBe('user');
     expect(response.body.user.passwordHash).toBeUndefined();
   });
+
+    it('rejects an email that is already registered', async () => {
+    const user = { name: 'Asha', email: 'asha@example.com', password: 'secret123' };
+   
+    const response = await request(app).post('/api/auth/register').send(user);
+
+    expect(response.status).toBe(409);
+    expect(response.body.message).toBe('Email is already registered');
+  });
+
 });
