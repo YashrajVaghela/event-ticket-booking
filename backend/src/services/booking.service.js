@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const Booking = require('../models/booking.model');
 const Event = require('../models/event.model');
 const eventService = require('./event.service');
@@ -43,4 +44,42 @@ async function listMyBookings(userId) {
   return bookings;
 }
 
-module.exports = { bookTickets, listMyBookings };
+// Cancel a booking: only the owner, only before the event starts, never twice.
+// The tickets go back to the event's seats.
+async function cancelBooking(bookingId, userId) {
+  if (!mongoose.isValidObjectId(bookingId)) {
+    throw new AppError(404, 'Booking not found');
+  }
+  const booking = await Booking.findById(bookingId).populate('event');
+  if (!booking) {
+    throw new AppError(404, 'Booking not found');
+  }
+  if (booking.user.toString() !== userId) {
+    throw new AppError(403, 'You can only cancel your own booking');
+  }
+  if (booking.status === 'cancelled') {
+    throw new AppError(400, 'This booking is already cancelled');
+  }
+  if (booking.event.date <= new Date()) {
+    throw new AppError(400, 'This event has already started');
+  }
+
+  // ONE database step: change the status only if it is still "confirmed".
+  // Two cancel requests at the same moment cannot both give the seats back.
+  const cancelledBooking = await Booking.findOneAndUpdate(
+    { _id: booking._id, status: 'confirmed' },
+    { status: 'cancelled' },
+    { new: true }
+  );
+  if (!cancelledBooking) {
+    throw new AppError(400, 'This booking is already cancelled');
+  }
+
+  await Event.updateOne(
+    { _id: booking.event._id },
+    { $inc: { seatsAvailable: booking.tickets } }
+  );
+  return cancelledBooking;
+}
+
+module.exports = { bookTickets, listMyBookings, cancelBooking };
