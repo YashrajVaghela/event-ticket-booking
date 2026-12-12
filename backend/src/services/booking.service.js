@@ -35,4 +35,12 @@ async function bookTickets(eventId, userId, tickets) {
   return booking;
 }
 
-module.exports = { bookTickets };
+// All bookings of one user, newest first, with the event details filled in.
+async function listMyBookings(userId) {
+  const bookings = await Booking.find({ user: userId })
+    .populate('event')
+    .sort({ bookedAt: -1, _id: -1 }); // _id breaks a tie when two bookings have the same time
+  return bookings;
+}
+
+module.exports = { bookTickets, listMyBookings };
