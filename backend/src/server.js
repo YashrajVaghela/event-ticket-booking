@@ -1,9 +1,10 @@
+// Entry point on your own computer: connect to MongoDB, then start the server.
 require('dotenv').config();
-const mongoose = require('mongoose');
 const app = require('./app');
+const connectDatabase = require('./db');
 
 async function startServer() {
-  await mongoose.connect(process.env.MONGO_URI);
+  await connectDatabase();
   console.log('MongoDB connected');
 
   app.listen(process.env.PORT, (error) => {
