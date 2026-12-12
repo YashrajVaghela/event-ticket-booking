@@ -77,4 +77,10 @@ async function updateEvent(id, changes) {
   return event;
 }
 
-module.exports = { createEvent, listUpcomingEvents, updateEvent };
+// Remove an event, or throw 404 if it does not exist.
+async function deleteEvent(id) {
+  const event = await findEventById(id);
+  await event.deleteOne();
+}
+
+module.exports = { createEvent, listUpcomingEvents, updateEvent, deleteEvent };

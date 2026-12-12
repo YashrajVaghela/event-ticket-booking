@@ -15,4 +15,9 @@ async function updateEvent(req, res) {
   res.status(200).json({ event });
 }
 
-module.exports = { createEvent, listUpcomingEvents, updateEvent };
+async function deleteEvent(req, res) {
+  await eventService.deleteEvent(req.params.id);
+  res.status(200).json({ message: 'Event deleted' });
+}
+
+module.exports = { createEvent, listUpcomingEvents, updateEvent, deleteEvent };
