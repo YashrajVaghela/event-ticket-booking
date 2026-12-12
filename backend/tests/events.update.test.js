@@ -1,21 +1,11 @@
-const request = require('supertest');
-const app = require('../src/app');
 const Event = require('../src/models/event.model');
 const { startDatabase, clearDatabase, stopDatabase } = require('./helpers/database');
-const { tokenFor } = require('./helpers/tokens');
+const { putEvent } = require('./helpers/admin-requests');
 const { sampleEvent } = require('./helpers/sample-event');
 
 beforeAll(startDatabase);
 afterEach(clearDatabase);
 afterAll(stopDatabase);
-
-// Send PUT /api/events/:id as an admin.
-function putEvent(id, changes) {
-  return request(app)
-    .put('/api/events/' + id)
-    .set('Authorization', 'Bearer ' + tokenFor('admin'))
-    .send(changes);
-}
 
 describe('PUT /api/events/:id', () => {
   it('lets an admin change an event', async () => {

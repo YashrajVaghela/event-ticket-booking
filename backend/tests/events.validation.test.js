@@ -1,29 +1,11 @@
-const request = require('supertest');
-const app = require('../src/app');
 const Event = require('../src/models/event.model');
 const { startDatabase, clearDatabase, stopDatabase } = require('./helpers/database');
-const { tokenFor } = require('./helpers/tokens');
+const { postEvent, putEvent } = require('./helpers/admin-requests');
 const { daysFromNow, sampleEvent } = require('./helpers/sample-event');
 
 beforeAll(startDatabase);
 afterEach(clearDatabase);
 afterAll(stopDatabase);
-
-// Send POST /api/events as an admin.
-function postEvent(details) {
-  return request(app)
-    .post('/api/events')
-    .set('Authorization', 'Bearer ' + tokenFor('admin'))
-    .send(details);
-}
-
-// Send PUT /api/events/:id as an admin.
-function putEvent(id, changes) {
-  return request(app)
-    .put('/api/events/' + id)
-    .set('Authorization', 'Bearer ' + tokenFor('admin'))
-    .send(changes);
-}
 
 describe('event details: stricter checks', () => {
   it('rejects a date in the past when creating', async () => {

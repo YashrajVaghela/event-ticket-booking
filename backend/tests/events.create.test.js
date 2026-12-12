@@ -2,6 +2,7 @@ const request = require('supertest');
 const app = require('../src/app');
 const { startDatabase, clearDatabase, stopDatabase } = require('./helpers/database');
 const { tokenFor } = require('./helpers/tokens');
+const { postEvent } = require('./helpers/admin-requests');
 const { sampleEvent } = require('./helpers/sample-event');
 
 beforeAll(startDatabase);
@@ -9,14 +10,6 @@ afterEach(clearDatabase);
 afterAll(stopDatabase);
 
 const rockNight = sampleEvent();
-
-// Send POST /api/events as an admin.
-function postEvent(details) {
-  return request(app)
-    .post('/api/events')
-    .set('Authorization', 'Bearer ' + tokenFor('admin'))
-    .send(details);
-}
 
 describe('POST /api/events', () => {
   it('lets an admin create an event', async () => {
