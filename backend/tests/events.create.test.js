@@ -37,6 +37,15 @@ describe('POST /api/events', () => {
     expect(response.body.event.seatsAvailable).toBe(100);
   });
 
+  it('rejects an event code that is already used', async () => {
+    await postEvent(rockNight);
+
+    const response = await postEvent({ ...rockNight, name: 'Another Rock Night' });
+
+    expect(response.status).toBe(409);
+    expect(response.body.message).toBe('Event code is already used');
+  });
+
   it('does not let a normal user create an event', async () => {
     const response = await request(app)
       .post('/api/events')
