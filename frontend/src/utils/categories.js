@@ -43,8 +43,16 @@ export function eventPhoto(event, width = 800) {
   return photo(photos[sum % photos.length], width);
 }
 
-// Big background photo for the login and sign-up pages.
-export const LOGIN_PHOTO = photo('1459749411175-04bf5292ceea', 1600);
+// Every photo of every category, for the mixed background collage.
+export function allPhotos(width) {
+  const list = [];
+  for (const category of CATEGORIES) {
+    for (const id of CATEGORY_INFO[category].photos) {
+      list.push(photo(id, width));
+    }
+  }
+  return list;
+}
 
 // Photo for the banner on the home page.
 export const BANNER_PHOTO = photo('1470229722913-7c0e2dbbafd3', 1600);

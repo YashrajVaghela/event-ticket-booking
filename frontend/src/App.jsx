@@ -1,6 +1,7 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import Navbar from './components/Navbar';
+import PageBackground from './components/PageBackground';
 import ProtectedRoute from './components/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
@@ -10,9 +11,14 @@ import AdminPage from './pages/AdminPage';
 
 export default function App() {
   const { user } = useAuth();
+  const location = useLocation();
+
+  // On login and sign-up the photo background is a bit brighter.
+  const onAuthPage = location.pathname === '/login' || location.pathname === '/register';
 
   return (
     <div className="min-h-screen">
+      <PageBackground light={onAuthPage} />
       <Navbar />
       <main className="mx-auto max-w-6xl px-4 py-8">
         <Routes>

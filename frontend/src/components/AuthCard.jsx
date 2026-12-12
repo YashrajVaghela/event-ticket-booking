@@ -1,17 +1,11 @@
 import { Ticket, Zap, ShieldCheck } from 'lucide-react';
-import { LOGIN_PHOTO } from '../utils/categories';
 
 // The layout for the login and sign-up pages:
-// a full-screen concert photo, a welcome text, and the form in a glass box.
+// a welcome text on the left and the form in a glass box on the right.
+// (The photo collage behind it comes from PageBackground in App.jsx.)
 export default function AuthCard({ title, subtitle, children }) {
   return (
-    <div className="relative">
-      {/* Background photo with a dark overlay, behind everything. */}
-      <div className="fixed inset-0 -z-10">
-        <img src={LOGIN_PHOTO} alt="" className="h-full w-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a12] via-[#0a0a12]/85 to-[#0a0a12]/40" />
-      </div>
-
+    <div>
       <div className="grid items-center gap-10 py-6 md:min-h-[75vh] md:grid-cols-2">
         <div className="hidden md:block">
           <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-pink-300">
