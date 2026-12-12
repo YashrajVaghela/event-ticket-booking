@@ -20,7 +20,6 @@ Nothing was summarised, shortened or reworded. The only change is redaction of p
 
 The demo passwords you see (`admin123`, `asha1234`) are the public demo accounts from the main README. No real secrets (database password, JWT secret) were ever typed in these chats.
 
-## Other chats (not exported here)
+## Other AI use
 
-- **Claude.ai chat**: planning the project before coding.
-- **ChatGPT chat "Explain API Test Code"**: I asked it to explain test code I did not understand.
+These two Claude Code sessions are my full AI coding history for this project. I also asked ChatGPT to explain some test code I did not understand; that short chat is not included here.
