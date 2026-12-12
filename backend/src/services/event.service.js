@@ -28,6 +28,12 @@ function checkEventDetails(details) {
 // Save a new event in the database.
 async function createEvent(details) {
   checkEventDetails(details);
+
+  const codeTaken = await Event.exists({ code: details.code });
+  if (codeTaken) {
+    throw new AppError(409, 'Event code is already used');
+  }
+
   const event = await Event.create(details);
   return event;
 }

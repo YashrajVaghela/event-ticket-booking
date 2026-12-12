@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 
 const eventSchema = new mongoose.Schema({
-  code: String,
+  code: { type: String, unique: true }, // the database also blocks two events with the same code
   name: String,
   venue: String,
   category: String,
