@@ -15,6 +15,32 @@ function isNotANumber(value) {
   return isNaN(Number(value));
 }
 
+const MAX_PRICE = 1000000;
+const MAX_SEATS = 100000;
+
+// True for text of 3 to 100 characters that has at least one letter.
+// (So a name like "34" or "!!!" is not accepted.)
+function isGoodText(value) {
+  return typeof value === 'string' && value.length >= 3 && value.length <= 100 && /[a-zA-Z]/.test(value);
+}
+
+// Tidy the text fields: remove spaces at the start and end, and write the code in capitals.
+// Values that are not text are left as they are, so the checks can reject them.
+function cleanDetails(details) {
+  const cleaned = { ...details };
+  if (typeof cleaned.code === 'string') cleaned.code = cleaned.code.trim().toUpperCase();
+  if (typeof cleaned.name === 'string') cleaned.name = cleaned.name.trim();
+  if (typeof cleaned.venue === 'string') cleaned.venue = cleaned.venue.trim();
+  return cleaned;
+}
+
+// Throw 400 if the date is now or in the past.
+function checkDateIsInFuture(date) {
+  if (new Date(date) <= new Date()) {
+    throw new AppError(400, 'Event date must be in the future');
+  }
+}
+
 // Throw a clear error if any event detail is missing or wrong.
 function checkEventDetails(details) {
   const { code, name, venue, category, date, price, seatsAvailable } = details;
@@ -22,6 +48,15 @@ function checkEventDetails(details) {
   if (!code || !name || !venue || !category || !date ||
       price === undefined || seatsAvailable === undefined) {
     throw new AppError(400, 'Code, name, venue, category, date, price and seats are required');
+  }
+  if (typeof code !== 'string' || !/^[A-Z0-9-]{3,20}$/.test(code)) {
+    throw new AppError(400, 'Event code must be 3 to 20 letters, numbers or dashes');
+  }
+  if (!isGoodText(name)) {
+    throw new AppError(400, 'Name must be 3 to 100 characters and include letters');
+  }
+  if (!isGoodText(venue)) {
+    throw new AppError(400, 'Venue must be 3 to 100 characters and include letters');
   }
   if (!CATEGORIES.includes(category)) {
     throw new AppError(400, 'Category must be concert, conference, sports or theatre');
@@ -32,8 +67,14 @@ function checkEventDetails(details) {
   if (typeof price !== 'number' || price < 0) {
     throw new AppError(400, 'Price must be a number, 0 or more');
   }
+  if (price > MAX_PRICE) {
+    throw new AppError(400, 'Price can be at most 1,000,000');
+  }
   if (!Number.isInteger(seatsAvailable) || seatsAvailable < 0) {
     throw new AppError(400, 'Seats must be a whole number, 0 or more');
+  }
+  if (seatsAvailable > MAX_SEATS) {
+    throw new AppError(400, 'Seats can be at most 100,000');
   }
 }
 
@@ -48,10 +89,12 @@ async function checkCodeIsFree(code, ownEventId) {
 
 // Save a new event in the database.
 async function createEvent(details) {
-  checkEventDetails(details);
-  await checkCodeIsFree(details.code, null);
+  const cleaned = cleanDetails(details);
+  checkEventDetails(cleaned);
+  checkDateIsInFuture(cleaned.date);
+  await checkCodeIsFree(cleaned.code, null);
 
-  const event = await Event.create(details);
+  const event = await Event.create(cleaned);
   return event;
 }
 
@@ -78,8 +121,12 @@ async function updateEvent(id, changes) {
   const event = await findEventById(id);
 
   // The event as it will look after the changes.
-  const updated = { ...event.toObject(), ...changes };
+  const updated = cleanDetails({ ...event.toObject(), ...changes });
   checkEventDetails(updated);
+  // A new date must be in the future. (Other changes to an event are fine.)
+  if (changes.date !== undefined) {
+    checkDateIsInFuture(updated.date);
+  }
   await checkCodeIsFree(updated.code, event._id);
 
   const { code, name, venue, category, date, price, seatsAvailable } = updated;
