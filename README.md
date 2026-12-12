@@ -118,6 +118,9 @@ npm run dev               # opens on http://localhost:5173
 cd backend
 npm test                  # all tests
 npm run test:coverage     # tests + coverage report
+
+cd ../frontend
+npm test                  # frontend tests (Vitest + React Testing Library)
 ```
 
 ## API
@@ -172,6 +175,15 @@ Test Suites: 21 passed, 21 total
 Tests:       89 passed, 89 total
 ```
 
+Output of `npm test` in `frontend/`:
+
+```
+ Test Files  4 passed (4)
+      Tests  19 passed (19)
+```
+
+The frontend tests cover the date and price helpers, the rules for the Book and Cancel buttons, the booking window (ticket limits, booking, server errors) and the admin event form.
+
 ## Screenshots
 
 | Login | Events |
@@ -201,6 +213,7 @@ Tests:       89 passed, 89 total
 - **Cancel twice at the same moment:** the status change is atomic (only if still "confirmed"), so seats come back only once.
 - **Frontend limit:** one booking can have up to 10 tickets (the backend accepts any whole number up to the seats left).
 - **Checks in two places:** the admin form checks the same limits in the browser for quick feedback, but the backend checks again, because anyone can call the API directly.
+- **Frontend history:** the backend was built test-first in small steps. The first version of the frontend came in one large commit, without tests. Frontend tests were added later, and the rules for the Book and Cancel buttons were then moved into a tested file with a test-first cycle.
 - **Known limit:** booking is two database steps (take seats, then save the booking) without a transaction. If saving the booking failed right after taking the seats, those seats would be lost. This is rare and is noted as a possible improvement.
 - **Tests:** each test file uses its own in-memory database, so files running at the same time never share data.
 
