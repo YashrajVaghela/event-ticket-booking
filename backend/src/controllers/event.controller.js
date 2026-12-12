@@ -25,4 +25,16 @@ async function searchEvents(req, res) {
   res.status(200).json({ events });
 }
 
-module.exports = { createEvent, listUpcomingEvents, updateEvent, deleteEvent, searchEvents };
+async function addSeats(req, res) {
+  const event = await eventService.addSeats(req.params.id, req.body.seats);
+  res.status(200).json({ event });
+}
+
+module.exports = {
+  createEvent,
+  listUpcomingEvents,
+  updateEvent,
+  deleteEvent,
+  searchEvents,
+  addSeats,
+};

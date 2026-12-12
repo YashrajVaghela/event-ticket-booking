@@ -12,6 +12,7 @@ router.get('/search', authenticate, eventController.searchEvents);
 router.put('/:id', authenticate, requireAdmin, eventController.updateEvent);
 router.delete('/:id', authenticate, requireAdmin, eventController.deleteEvent);
 
+router.post('/:id/add-seats', authenticate, requireAdmin, eventController.addSeats);
 router.post('/:id/book', authenticate, bookingController.bookTickets);
 
 module.exports = router;

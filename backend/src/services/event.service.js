@@ -143,7 +143,23 @@ async function searchEvents(filters) {
   return events;
 }
 
+// Add more seats to an event (admin). $inc adds in one database step.
+async function addSeats(id, seats) {
+  if (!Number.isInteger(seats) || seats < 1) {
+    throw new AppError(400, 'Seats must be a whole number, 1 or more');
+  }
+  const event = await findEventById(id);
+
+  const updatedEvent = await Event.findByIdAndUpdate(
+    event._id,
+    { $inc: { seatsAvailable: seats } },
+    { new: true }
+  );
+  return updatedEvent;
+}
+
 module.exports = {
+  addSeats,
   createEvent,
   listUpcomingEvents,
   updateEvent,
