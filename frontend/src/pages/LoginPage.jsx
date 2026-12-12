@@ -5,6 +5,7 @@ import { getErrorMessage } from '../api/client';
 import AuthCard from '../components/AuthCard';
 import { inputClass, buttonClass } from '../components/ui';
 import { ErrorMessage } from '../components/Status';
+import PasswordInput from '../components/PasswordInput';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -37,7 +38,7 @@ export default function LoginPage() {
         </label>
         <label className="block">
           <span className="mb-1.5 block text-sm font-medium text-slate-300">Password</span>
-          <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} />
+          <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} />
         </label>
         <button type="submit" disabled={loading} className={buttonClass + ' w-full py-3'}>
           {loading ? 'Logging in...' : 'Log in'}

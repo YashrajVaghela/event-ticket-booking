@@ -5,6 +5,7 @@ import { getErrorMessage } from '../api/client';
 import AuthCard from '../components/AuthCard';
 import { inputClass, buttonClass } from '../components/ui';
 import { ErrorMessage } from '../components/Status';
+import PasswordInput from '../components/PasswordInput';
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -42,7 +43,7 @@ export default function RegisterPage() {
         </label>
         <label className="block">
           <span className="mb-1.5 block text-sm font-medium text-slate-300">Password</span>
-          <input type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} />
+          <PasswordInput minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
         </label>
         <button type="submit" disabled={loading} className={buttonClass + ' w-full py-3'}>
           {loading ? 'Creating account...' : 'Sign up'}
