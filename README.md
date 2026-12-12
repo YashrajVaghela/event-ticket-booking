@@ -40,6 +40,8 @@ Demo accounts:
 4. A booking stores the user, event, tickets, total price (price at booking time × tickets), booking time and status (confirmed / cancelled).
 5. Cancel: only the owner, only before the event starts, never twice. The tickets go back to the seats.
 6. Taking seats is **atomic**: one `findOneAndUpdate` with `seatsAvailable >= tickets` and `$inc`. A concurrency test sends 20 bookings at the same moment for 5 seats and checks that exactly 5 succeed.
+7. Event details are checked: the date must be in the future, the name and venue must be 3 to 100 characters with letters, the code must be 3 to 20 letters, numbers or dashes, price is at most 1,000,000 and seats at most 100,000.
+8. Register is checked: a valid email, a password of at least 6 characters, and name, email and password must be text. Emails are saved in small letters, so `ASHA@example.com` and `asha@example.com` are the same user.
 
 ## Tech stack
 
@@ -146,7 +148,7 @@ Output of `npm run test:coverage` in `backend/`:
 ------------------------|---------|----------|---------|---------|-------------------
 File                    | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 ------------------------|---------|----------|---------|---------|-------------------
-All files               |   97.24 |    96.29 |     100 |   97.24 |                   
+All files               |   97.59 |    95.86 |     100 |   97.56 |                   
   app.js                |     100 |      100 |     100 |     100 |                   
   db.js                 |   77.77 |      100 |     100 |   77.77 | 18-19             
   auth.controller.js    |     100 |      100 |     100 |     100 |                   
@@ -163,11 +165,11 @@ All files               |   97.24 |    96.29 |     100 |   97.24 |
   event.routes.js       |     100 |      100 |     100 |     100 |                   
   auth.service.js       |     100 |      100 |     100 |     100 |                   
   booking.service.js    |   94.73 |       90 |     100 |   94.73 | 15,88             
-  event.service.js      |    98.7 |    98.41 |     100 |    98.7 | 116               
+  event.service.js      |   99.03 |    96.62 |     100 |      99 | 163               
   app-error.js          |     100 |      100 |     100 |     100 |                   
 ------------------------|---------|----------|---------|---------|-------------------
-Test Suites: 18 passed, 18 total
-Tests:       64 passed, 64 total
+Test Suites: 20 passed, 20 total
+Tests:       81 passed, 81 total
 ```
 
 ## Screenshots
@@ -197,6 +199,7 @@ Tests:       64 passed, 64 total
 - **Delete:** an event with confirmed bookings cannot be deleted (409), so no confirmed booking points to a missing event.
 - **Cancel twice at the same moment:** the status change is atomic (only if still "confirmed"), so seats come back only once.
 - **Frontend limit:** one booking can have up to 10 tickets (the backend accepts any whole number up to the seats left).
+- **Checks in two places:** the admin form checks the same limits in the browser for quick feedback, but the backend checks again, because anyone can call the API directly.
 - **Known limit:** booking is two database steps (take seats, then save the booking) without a transaction. If saving the booking failed right after taking the seats, those seats would be lost. This is rare and is noted as a possible improvement.
 - **Tests:** each test file uses its own in-memory database, so files running at the same time never share data.
 
