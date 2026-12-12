@@ -49,7 +49,7 @@ export default function RegisterPage() {
       </form>
       <p className="mt-6 text-center text-sm text-slate-500">
         Already have an account?{' '}
-        <Link to="/login" className="font-medium text-indigo-600 hover:underline">Log in</Link>
+        <Link to="/login" className="font-semibold text-pink-600 hover:underline">Log in</Link>
       </p>
     </AuthCard>
   );

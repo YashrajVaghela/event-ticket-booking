@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { inputClass } from './AuthCard';
+import { inputClass, buttonClass } from './AuthCard';
 import { CATEGORIES, toDateTimeInput } from '../utils/format';
 
 const EMPTY_FORM = {
@@ -75,11 +75,11 @@ export default function EventForm({ event, onSave, onCancel, saving }) {
       </label>
 
       <div className="flex items-end gap-2">
-        <button type="submit" disabled={saving} className="flex-1 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:bg-slate-300">
+        <button type="submit" disabled={saving} className={buttonClass + " flex-1"}>
           {saving ? 'Saving...' : event ? 'Save changes' : 'Create event'}
         </button>
         {event && (
-          <button type="button" onClick={onCancel} className="flex-1 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-100">
+          <button type="button" onClick={onCancel} className="flex-1 rounded-xl border border-slate-200 px-4 py-3 text-sm font-medium hover:bg-slate-100">
             Stop editing
           </button>
         )}

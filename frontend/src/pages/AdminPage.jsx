@@ -95,14 +95,14 @@ export default function AdminPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Admin</h1>
+        <h1 className="text-3xl font-extrabold text-slate-900">Admin dashboard</h1>
         <p className="text-sm text-slate-500">Create, change and delete events, and add seats.</p>
       </div>
 
       <SuccessMessage message={success} />
       <ErrorMessage message={error} />
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <section className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
         <h2 className="mb-4 text-lg font-semibold">
           {editingEvent ? 'Edit "' + editingEvent.name + '"' : 'Add a new event'}
         </h2>
@@ -121,7 +121,7 @@ export default function AdminPage() {
         {!loading && events.length === 0 && <EmptyState text="No upcoming events yet. Add one above." />}
 
         {events.map((event) => (
-          <div key={event._id} className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:flex-row md:items-center md:justify-between">
+          <div key={event._id} className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 md:flex-row md:items-center md:justify-between">
             <div>
               <p className="font-semibold text-slate-900">
                 {event.name} <span className="text-xs font-normal text-slate-400">{event.code}</span>
@@ -137,7 +137,7 @@ export default function AdminPage() {
               <button onClick={() => handleEdit(event)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-100">
                 Edit
               </button>
-              <button onClick={() => handleAddSeats(event)} className="rounded-lg border border-indigo-300 px-3 py-1.5 text-sm font-medium text-indigo-600 hover:bg-indigo-50">
+              <button onClick={() => handleAddSeats(event)} className="rounded-lg border border-pink-200 px-3 py-1.5 text-sm font-semibold text-pink-600 hover:bg-pink-50">
                 Add seats
               </button>
               <button onClick={() => handleDelete(event)} className="rounded-lg border border-red-300 px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50">

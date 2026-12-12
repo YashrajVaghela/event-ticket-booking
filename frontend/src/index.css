@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* Our own font for the whole app. */
+@theme {
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+}
+
 body {
-  @apply bg-slate-50 text-slate-800 antialiased;
+  @apply bg-slate-100 font-sans text-slate-800 antialiased;
 }

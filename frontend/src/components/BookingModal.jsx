@@ -1,22 +1,28 @@
 import { useState } from 'react';
 import client, { getErrorMessage } from '../api/client';
-import { formatDate, formatPrice } from '../utils/format';
+import { formatDate, formatPrice, CATEGORY_STYLES } from '../utils/format';
 import { ErrorMessage } from './Status';
-import { inputClass } from './AuthCard';
+import { buttonClass } from './AuthCard';
 
-// A pop-up box that asks how many tickets to book.
+// The most tickets one person can pick at a time.
+const MAX_PER_BOOKING = 10;
+
+// A pop-up box to choose how many tickets to book.
 export default function BookingModal({ event, onClose, onBooked }) {
   const [tickets, setTickets] = useState(1);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  async function handleBook(e) {
-    e.preventDefault();
+  // You can pick up to 10 tickets, but never more than the seats left.
+  const maxTickets = Math.min(MAX_PER_BOOKING, event.seatsAvailable);
+  const style = CATEGORY_STYLES[event.category];
+
+  async function handleBook() {
     setError('');
     setLoading(true);
     try {
-      await client.post('/events/' + event._id + '/book', { tickets: Number(tickets) });
-      onBooked(Number(tickets) + ' ticket(s) booked for ' + event.name + '.');
+      await client.post('/events/' + event._id + '/book', { tickets: tickets });
+      onBooked(tickets + ' ticket(s) booked for ' + event.name + '. Enjoy the show! 🎉');
     } catch (err) {
       setError(getErrorMessage(err));
       setLoading(false);
@@ -25,43 +31,62 @@ export default function BookingModal({ event, onClose, onBooked }) {
 
   return (
     // The dark background. Clicking it closes the box.
-    <div onClick={onClose} className="fixed inset-0 z-10 flex items-center justify-center bg-slate-900/50 p-4">
+    <div onClick={onClose} className="fixed inset-0 z-30 flex items-end justify-center bg-slate-950/60 backdrop-blur-sm sm:items-center sm:p-4">
       {/* stopPropagation: a click inside the box must not close it */}
-      <div onClick={(e) => e.stopPropagation()} className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
-        <h2 className="text-lg font-semibold text-slate-900">Book: {event.name}</h2>
-        <p className="mt-1 text-sm text-slate-500">{formatDate(event.date)} · {event.venue}</p>
+      <div onClick={(e) => e.stopPropagation()} className="w-full max-w-md overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
+        <div className={'flex items-center gap-4 bg-gradient-to-br p-5 text-white ' + style.gradient}>
+          <span className="text-5xl">{style.emoji}</span>
+          <div>
+            <h2 className="text-lg font-bold">{event.name}</h2>
+            <p className="text-sm text-white/85">{formatDate(event.date)}</p>
+            <p className="text-sm text-white/85">{event.venue}</p>
+          </div>
+        </div>
 
-        <form onSubmit={handleBook} className="mt-5 space-y-4">
+        <div className="space-y-5 p-6">
           <ErrorMessage message={error} />
-          <label className="block">
-            <span className="mb-1 block text-sm font-medium">
-              How many tickets? ({event.seatsAvailable} left)
-            </span>
-            <input
-              type="number"
-              min="1"
-              max={event.seatsAvailable}
-              step="1"
-              required
-              value={tickets}
-              onChange={(e) => setTickets(e.target.value)}
-              className={inputClass}
-            />
-          </label>
 
-          <p className="text-sm text-slate-600">
-            Total: <span className="font-bold text-slate-900">{formatPrice(event.price * Number(tickets || 0))}</span>
-          </p>
+          <div>
+            <p className="text-center text-sm font-medium text-slate-500">How many tickets?</p>
+            {/* The stepper: minus button, number, plus button. */}
+            <div className="mt-3 flex items-center justify-center gap-6">
+              <button
+                onClick={() => setTickets(tickets - 1)}
+                disabled={tickets <= 1}
+                className="h-12 w-12 rounded-full border-2 border-slate-200 text-2xl font-bold text-slate-700 hover:border-pink-400 disabled:opacity-30"
+              >
+                −
+              </button>
+              <span className="w-12 text-center text-4xl font-extrabold text-slate-900">{tickets}</span>
+              <button
+                onClick={() => setTickets(tickets + 1)}
+                disabled={tickets >= maxTickets}
+                className="h-12 w-12 rounded-full border-2 border-slate-200 text-2xl font-bold text-slate-700 hover:border-pink-400 disabled:opacity-30"
+              >
+                +
+              </button>
+            </div>
+            <p className="mt-2 text-center text-xs text-slate-400">
+              {event.seatsAvailable} seats left · up to {maxTickets} per booking
+            </p>
+          </div>
+
+          <div className="flex items-center justify-between rounded-2xl bg-slate-50 px-4 py-3">
+            <span className="text-sm text-slate-500">
+              {tickets} × {formatPrice(event.price)}
+            </span>
+            <span className="text-xl font-extrabold text-slate-900">{formatPrice(event.price * tickets)}</span>
+          </div>
 
           <div className="flex gap-3">
-            <button type="button" onClick={onClose} className="flex-1 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-100">
-              Cancel
+            <button onClick={onClose} className="flex-1 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50">
+              Not now
             </button>
-            <button type="submit" disabled={loading} className="flex-1 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:bg-slate-300">
-              {loading ? 'Booking...' : 'Confirm'}
+            <button onClick={handleBook} disabled={loading} className={buttonClass + ' flex-1'}>
+              {loading ? 'Booking...' : 'Confirm booking'}
             </button>
           </div>
-        </form>
+        </div>
       </div>
     </div>
   );
