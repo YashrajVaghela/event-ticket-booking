@@ -4,6 +4,23 @@ const Event = require('../models/event.model');
 const eventService = require('./event.service');
 const AppError = require('../utils/app-error');
 
+// True if the event's start time is now or in the past.
+function hasStarted(event) {
+  return event.date <= new Date();
+}
+
+// Find one booking by id (with its event filled in), or throw 404.
+async function findBookingById(id) {
+  if (!mongoose.isValidObjectId(id)) {
+    throw new AppError(404, 'Booking not found');
+  }
+  const booking = await Booking.findById(id).populate('event');
+  if (!booking) {
+    throw new AppError(404, 'Booking not found');
+  }
+  return booking;
+}
+
 // Book tickets for an event and take them from the seats.
 async function bookTickets(eventId, userId, tickets) {
   if (!Number.isInteger(tickets) || tickets < 1) {
@@ -12,9 +29,10 @@ async function bookTickets(eventId, userId, tickets) {
 
   const event = await eventService.findEventById(eventId);
 
-  if (event.date <= new Date()) {
+  if (hasStarted(event)) {
     throw new AppError(400, 'This event has already started');
   }
+
   // ONE database step: take the seats only if enough seats are left.
   // Two people booking at the same moment cannot both take the last seat.
   const updatedEvent = await Event.findOneAndUpdate(
@@ -47,20 +65,15 @@ async function listMyBookings(userId) {
 // Cancel a booking: only the owner, only before the event starts, never twice.
 // The tickets go back to the event's seats.
 async function cancelBooking(bookingId, userId) {
-  if (!mongoose.isValidObjectId(bookingId)) {
-    throw new AppError(404, 'Booking not found');
-  }
-  const booking = await Booking.findById(bookingId).populate('event');
-  if (!booking) {
-    throw new AppError(404, 'Booking not found');
-  }
+  const booking = await findBookingById(bookingId);
+
   if (booking.user.toString() !== userId) {
     throw new AppError(403, 'You can only cancel your own booking');
   }
   if (booking.status === 'cancelled') {
     throw new AppError(400, 'This booking is already cancelled');
   }
-  if (booking.event.date <= new Date()) {
+  if (hasStarted(booking.event)) {
     throw new AppError(400, 'This event has already started');
   }
 
