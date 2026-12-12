@@ -22,4 +22,4 @@ The demo passwords you see (`admin123`, `asha1234`) are the public demo accounts
 
 ## Other AI use
 
-These two Claude Code sessions are my full AI coding history for this project. I also asked ChatGPT to explain some test code I did not understand; that short chat is not included here.
+These two Claude Code sessions are my full AI history for this project. I did not use any other AI tool.

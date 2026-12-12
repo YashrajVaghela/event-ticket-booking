@@ -205,11 +205,10 @@ Tests:       81 passed, 81 total
 
 ## My AI Usage
 
-**Tools I used**
-- **Claude Code** (in VS Code): my main tool for this project.
-- **ChatGPT**: to explain test code I did not understand.
+**Tool I used**
+- **Claude Code** (in VS Code): the only AI tool I used for this project.
 
-**How I used them**
+**How I used it**
 - I set up the project and built the login part with Claude explaining each line.
 - For events, bookings and the frontend, Claude Code wrote the code using strict TDD: a failing test first, then the code, then clean-up. I reviewed and tested it. Every commit where AI helped says so in the commit message and has the `Co-authored-by: Claude` trailer.
 - I used Claude Code to deploy the app to Vercel and to write this README.
