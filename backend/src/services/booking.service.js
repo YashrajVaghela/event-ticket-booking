@@ -1,4 +1,5 @@
 const Booking = require('../models/booking.model');
+const Event = require('../models/event.model');
 const eventService = require('./event.service');
 const AppError = require('../utils/app-error');
 
@@ -13,18 +14,23 @@ async function bookTickets(eventId, userId, tickets) {
   if (event.date <= new Date()) {
     throw new AppError(400, 'This event has already started');
   }
-  if (tickets > event.seatsAvailable) {
-    throw new AppError(400, 'Only ' + event.seatsAvailable + ' seats are left');
+  // ONE database step: take the seats only if enough seats are left.
+  // Two people booking at the same moment cannot both take the last seat.
+  const updatedEvent = await Event.findOneAndUpdate(
+    { _id: event._id, seatsAvailable: { $gte: tickets } },
+    { $inc: { seatsAvailable: -tickets } },
+    { new: true }
+  );
+  if (!updatedEvent) {
+    const latestEvent = await Event.findById(event._id);
+    throw new AppError(400, 'Only ' + latestEvent.seatsAvailable + ' seats are left');
   }
-
-  event.seatsAvailable = event.seatsAvailable - tickets;
-  await event.save();
 
   const booking = await Booking.create({
     user: userId,
     event: event._id,
     tickets: tickets,
-    totalPrice: event.price * tickets,
+    totalPrice: updatedEvent.price * tickets,
   });
   return booking;
 }
