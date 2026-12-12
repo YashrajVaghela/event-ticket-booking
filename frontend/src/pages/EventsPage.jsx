@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
+import { Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import client, { getErrorMessage } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import EventCard from '../components/EventCard';
 import BookingModal from '../components/BookingModal';
 import { Loading, ErrorMessage, SuccessMessage, EmptyState } from '../components/Status';
-import { inputClass } from '../components/AuthCard';
-import { CATEGORIES, CATEGORY_STYLES } from '../utils/format';
+import { inputClass, buttonClass, secondaryButtonClass, cardClass } from '../components/ui';
+import { CATEGORIES, categoryIcon, BANNER_PHOTO } from '../utils/categories';
 
 const EMPTY_FILTERS = {
   name: '', venue: '', category: '', from: '', to: '', minPrice: '', maxPrice: '',
@@ -86,84 +87,83 @@ export default function EventsPage() {
     loadEvents(filters); // reload, so the seats left are up to date
   }
 
-  // Classes for a category chip. The chosen one is dark.
+  // Classes for a category chip. The chosen one is filled with the gradient.
   function chipClass(isChosen) {
-    const base = 'flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold capitalize transition';
+    const base = 'inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold capitalize transition';
     if (isChosen) {
-      return base + ' bg-slate-900 text-white shadow';
+      return base + ' bg-gradient-to-r from-pink-500 to-orange-400 text-white shadow-lg shadow-pink-500/25';
     }
-    return base + ' bg-white text-slate-600 ring-1 ring-slate-200 hover:ring-pink-300';
+    return base + ' border border-white/10 bg-white/5 text-slate-300 hover:border-pink-400/50 hover:text-white';
   }
 
   return (
     <div className="space-y-8">
-      {/* Hero banner with the main search box */}
-      <section className="relative overflow-hidden rounded-3xl bg-slate-950 px-6 py-10 text-white sm:px-10 sm:py-14">
-        <div className="absolute -top-24 -right-20 h-72 w-72 rounded-full bg-pink-500/40 blur-3xl" />
-        <div className="absolute -bottom-24 left-10 h-72 w-72 rounded-full bg-orange-400/30 blur-3xl" />
-        <div className="relative max-w-2xl">
-          <p className="text-sm font-semibold text-pink-300">Hey {user.name} 👋</p>
-          <h1 className="mt-2 text-3xl leading-tight font-extrabold sm:text-5xl">
-            What&apos;s your plan <span className="bg-gradient-to-r from-pink-400 to-orange-300 bg-clip-text text-transparent">this weekend?</span>
+      {/* Banner: concert photo, dark fade, greeting and the main search box */}
+      <section className="relative overflow-hidden rounded-3xl border border-white/10">
+        <img src={BANNER_PHOTO} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a12] via-[#0a0a12]/85 to-[#0a0a12]/30" />
+
+        <div className="relative max-w-2xl px-6 py-12 sm:px-10 sm:py-16">
+          <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-pink-300 backdrop-blur">
+            <Sparkles size={14} /> Hey {user.name}, welcome back
+          </p>
+          <h1 className="mt-4 text-4xl leading-tight font-extrabold sm:text-5xl">
+            What&apos;s your plan{' '}
+            <span className="bg-gradient-to-r from-pink-400 to-orange-300 bg-clip-text text-transparent">this weekend?</span>
           </h1>
           <p className="mt-3 text-slate-300">Concerts, matches, plays and meetups. Find it, book it, enjoy it.</p>
 
-          <form onSubmit={handleSearch} className="mt-6 flex gap-2 rounded-2xl bg-white p-2 shadow-xl">
+          <form onSubmit={handleSearch} className="mt-7 flex items-center gap-2 rounded-2xl border border-white/15 bg-white/10 p-2 backdrop-blur-xl">
+            <Search size={20} className="ml-2 shrink-0 text-slate-300" />
             <input
               name="name"
-              placeholder="Search for events..."
+              placeholder="Search events by name..."
               value={filters.name}
               onChange={handleFilterChange}
-              className="w-full rounded-xl px-3 text-sm text-slate-800 focus:outline-none"
+              className="w-full bg-transparent px-1 py-2 text-sm text-white placeholder-slate-300 focus:outline-none"
             />
-            <button type="submit" className="rounded-xl bg-gradient-to-r from-pink-500 to-orange-400 px-6 py-3 text-sm font-semibold text-white hover:brightness-105">
-              Search
-            </button>
+            <button type="submit" className={buttonClass}>Search</button>
           </form>
         </div>
       </section>
 
-      {/* Category chips */}
-      <div className="flex gap-2 overflow-x-auto pb-1">
+      {/* Category chips and the "Filters" button */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1">
         <button onClick={() => handleCategoryClick('')} className={chipClass(filters.category === '')}>
-          ✨ All
+          <Sparkles size={15} /> All
         </button>
-        {CATEGORIES.map((category) => (
-          <button key={category} onClick={() => handleCategoryClick(category)} className={chipClass(filters.category === category)}>
-            {CATEGORY_STYLES[category].emoji} {category}
-          </button>
-        ))}
-        <button
-          onClick={() => setShowMoreFilters(!showMoreFilters)}
-          className="ml-auto rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap text-pink-600 hover:bg-pink-50"
-        >
-          {showMoreFilters ? 'Hide filters ▲' : 'More filters ▼'}
+        {CATEGORIES.map((category) => {
+          const Icon = categoryIcon(category);
+          return (
+            <button key={category} onClick={() => handleCategoryClick(category)} className={chipClass(filters.category === category)}>
+              <Icon size={15} /> {category}
+            </button>
+          );
+        })}
+        <button onClick={() => setShowMoreFilters(!showMoreFilters)} className={secondaryButtonClass + ' ml-auto rounded-full whitespace-nowrap'}>
+          {showMoreFilters ? <X size={15} /> : <SlidersHorizontal size={15} />} Filters
         </button>
       </div>
 
       {/* Extra filters: venue, dates and price */}
       {showMoreFilters && (
-        <form onSubmit={handleSearch} className="grid grid-cols-1 gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:grid-cols-2 lg:grid-cols-4">
+        <form onSubmit={handleSearch} className={cardClass + ' grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4'}>
           <input name="venue" placeholder="Venue or city" value={filters.venue} onChange={handleFilterChange} className={inputClass} />
           <div className="flex gap-2">
             <input name="minPrice" type="number" min="0" placeholder="Min ₹" value={filters.minPrice} onChange={handleFilterChange} className={inputClass} />
             <input name="maxPrice" type="number" min="0" placeholder="Max ₹" value={filters.maxPrice} onChange={handleFilterChange} className={inputClass} />
           </div>
-          <label className="flex items-center gap-2 text-sm text-slate-500">
+          <label className="flex items-center gap-2 text-sm text-slate-400">
             From
             <input name="from" type="date" value={filters.from} onChange={handleFilterChange} className={inputClass} />
           </label>
-          <label className="flex items-center gap-2 text-sm text-slate-500">
+          <label className="flex items-center gap-2 text-sm text-slate-400">
             To
             <input name="to" type="date" value={filters.to} onChange={handleFilterChange} className={inputClass} />
           </label>
           <div className="flex gap-2 sm:col-span-2 lg:col-span-4 lg:justify-end">
-            <button type="button" onClick={handleClear} className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">
-              Clear all
-            </button>
-            <button type="submit" className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800">
-              Apply filters
-            </button>
+            <button type="button" onClick={handleClear} className={secondaryButtonClass}>Clear all</button>
+            <button type="submit" className={buttonClass}>Apply filters</button>
           </div>
         </form>
       )}
@@ -172,8 +172,8 @@ export default function EventsPage() {
       <ErrorMessage message={error} />
 
       <div className="flex items-baseline justify-between">
-        <h2 className="text-xl font-bold text-slate-900">Upcoming events</h2>
-        {!loading && <p className="text-sm text-slate-400">{events.length} found</p>}
+        <h2 className="text-2xl font-bold">Upcoming events</h2>
+        {!loading && <p className="text-sm text-slate-500">{events.length} found</p>}
       </div>
 
       {loading && <Loading text="Finding events for you..." />}

@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { inputClass, buttonClass } from './AuthCard';
-import { CATEGORIES, toDateTimeInput } from '../utils/format';
+import { inputClass, buttonClass, secondaryButtonClass } from './ui';
+import { toDateTimeInput } from '../utils/format';
+import { CATEGORIES } from '../utils/categories';
 
 const EMPTY_FORM = {
   code: '', name: '', venue: '', category: 'concert', date: '', price: '', seatsAvailable: '',
@@ -42,35 +43,35 @@ export default function EventForm({ event, onSave, onCancel, saving }) {
   return (
     <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <label className="block">
-        <span className="mb-1 block text-sm font-medium">Event code</span>
+        <span className="mb-1.5 block text-sm font-medium text-slate-300">Event code</span>
         <input name="code" required placeholder="ROCK-2026" value={form.code} onChange={handleChange} className={inputClass} />
       </label>
       <label className="block">
-        <span className="mb-1 block text-sm font-medium">Name</span>
+        <span className="mb-1.5 block text-sm font-medium text-slate-300">Name</span>
         <input name="name" required value={form.name} onChange={handleChange} className={inputClass} />
       </label>
       <label className="block">
-        <span className="mb-1 block text-sm font-medium">Venue</span>
+        <span className="mb-1.5 block text-sm font-medium text-slate-300">Venue</span>
         <input name="venue" required value={form.venue} onChange={handleChange} className={inputClass} />
       </label>
       <label className="block">
-        <span className="mb-1 block text-sm font-medium">Category</span>
+        <span className="mb-1.5 block text-sm font-medium text-slate-300">Category</span>
         <select name="category" value={form.category} onChange={handleChange} className={inputClass + ' capitalize'}>
           {CATEGORIES.map((category) => (
-            <option key={category} value={category}>{category}</option>
+            <option key={category} value={category} className="bg-[#12121d]">{category}</option>
           ))}
         </select>
       </label>
       <label className="block">
-        <span className="mb-1 block text-sm font-medium">Date and time</span>
+        <span className="mb-1.5 block text-sm font-medium text-slate-300">Date and time</span>
         <input name="date" type="datetime-local" required value={form.date} onChange={handleChange} className={inputClass} />
       </label>
       <label className="block">
-        <span className="mb-1 block text-sm font-medium">Ticket price (₹)</span>
+        <span className="mb-1.5 block text-sm font-medium text-slate-300">Ticket price (₹)</span>
         <input name="price" type="number" min="0" required value={form.price} onChange={handleChange} className={inputClass} />
       </label>
       <label className="block">
-        <span className="mb-1 block text-sm font-medium">Seats available</span>
+        <span className="mb-1.5 block text-sm font-medium text-slate-300">Seats available</span>
         <input name="seatsAvailable" type="number" min="0" step="1" required value={form.seatsAvailable} onChange={handleChange} className={inputClass} />
       </label>
 
@@ -79,7 +80,7 @@ export default function EventForm({ event, onSave, onCancel, saving }) {
           {saving ? 'Saving...' : event ? 'Save changes' : 'Create event'}
         </button>
         {event && (
-          <button type="button" onClick={onCancel} className="flex-1 rounded-xl border border-slate-200 px-4 py-3 text-sm font-medium hover:bg-slate-100">
+          <button type="button" onClick={onCancel} className={secondaryButtonClass + ' flex-1'}>
             Stop editing
           </button>
         )}

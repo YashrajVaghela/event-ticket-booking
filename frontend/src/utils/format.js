@@ -36,13 +36,3 @@ export function toDateTimeInput(date) {
   const offsetInMs = d.getTimezoneOffset() * 60 * 1000;
   return new Date(d.getTime() - offsetInMs).toISOString().slice(0, 16);
 }
-
-export const CATEGORIES = ['concert', 'conference', 'sports', 'theatre'];
-
-// How each category looks: a colour gradient for the "poster" and an emoji.
-export const CATEGORY_STYLES = {
-  concert: { gradient: 'from-fuchsia-600 via-pink-500 to-orange-400', emoji: '🎸' },
-  conference: { gradient: 'from-indigo-700 via-blue-600 to-cyan-400', emoji: '🎤' },
-  sports: { gradient: 'from-emerald-600 via-teal-500 to-lime-400', emoji: '🏏' },
-  theatre: { gradient: 'from-amber-600 via-orange-500 to-rose-500', emoji: '🎭' },
-};

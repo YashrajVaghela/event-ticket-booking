@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import client, { getErrorMessage } from '../api/client';
 import EventForm from '../components/EventForm';
 import { Loading, ErrorMessage, SuccessMessage, EmptyState } from '../components/Status';
+import { Pencil, Plus, Trash2, CalendarPlus } from 'lucide-react';
 import { formatDate, formatPrice } from '../utils/format';
+import { cardClass } from '../components/ui';
 
 export default function AdminPage() {
   const [events, setEvents] = useState([]);
@@ -95,15 +97,15 @@ export default function AdminPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-extrabold text-slate-900">Admin dashboard</h1>
-        <p className="text-sm text-slate-500">Create, change and delete events, and add seats.</p>
+        <h1 className="text-3xl font-extrabold">Admin dashboard</h1>
+        <p className="text-sm text-slate-400">Create, change and delete events, and add seats.</p>
       </div>
 
       <SuccessMessage message={success} />
       <ErrorMessage message={error} />
 
-      <section className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-        <h2 className="mb-4 text-lg font-semibold">
+      <section className={cardClass + ' p-6'}>
+        <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold"><CalendarPlus size={20} className="text-pink-400" />
           {editingEvent ? 'Edit "' + editingEvent.name + '"' : 'Add a new event'}
         </h2>
         <EventForm
@@ -121,26 +123,26 @@ export default function AdminPage() {
         {!loading && events.length === 0 && <EmptyState text="No upcoming events yet. Add one above." />}
 
         {events.map((event) => (
-          <div key={event._id} className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 md:flex-row md:items-center md:justify-between">
+          <div key={event._id} className={cardClass + ' flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between'}>
             <div>
-              <p className="font-semibold text-slate-900">
-                {event.name} <span className="text-xs font-normal text-slate-400">{event.code}</span>
+              <p className="font-semibold">
+                {event.name} <span className="text-xs font-normal text-slate-500">{event.code}</span>
               </p>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-slate-400">
                 <span className="capitalize">{event.category}</span> · {event.venue} · {formatDate(event.date)}
               </p>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-slate-400">
                 {formatPrice(event.price)} · {event.seatsAvailable} seats left
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <button onClick={() => handleEdit(event)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-100">
+              <button onClick={() => handleEdit(event)} className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-sm font-medium hover:bg-white/10"><Pencil size={14} />
                 Edit
               </button>
-              <button onClick={() => handleAddSeats(event)} className="rounded-lg border border-pink-200 px-3 py-1.5 text-sm font-semibold text-pink-600 hover:bg-pink-50">
+              <button onClick={() => handleAddSeats(event)} className="inline-flex items-center gap-1.5 rounded-lg border border-pink-500/40 px-3 py-1.5 text-sm font-semibold text-pink-300 hover:bg-pink-500/10"><Plus size={14} />
                 Add seats
               </button>
-              <button onClick={() => handleDelete(event)} className="rounded-lg border border-red-300 px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50">
+              <button onClick={() => handleDelete(event)} className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/40 px-3 py-1.5 text-sm font-medium text-red-300 hover:bg-red-500/10"><Trash2 size={14} />
                 Delete
               </button>
             </div>
