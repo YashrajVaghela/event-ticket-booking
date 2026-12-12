@@ -10,4 +10,9 @@ async function listUpcomingEvents(req, res) {
   res.status(200).json({ events });
 }
 
-module.exports = { createEvent, listUpcomingEvents };
+async function updateEvent(req, res) {
+  const event = await eventService.updateEvent(req.params.id, req.body);
+  res.status(200).json({ event });
+}
+
+module.exports = { createEvent, listUpcomingEvents, updateEvent };

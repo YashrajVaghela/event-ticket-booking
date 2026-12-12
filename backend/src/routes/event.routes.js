@@ -7,5 +7,6 @@ const router = express.Router();
 
 router.post('/', authenticate, requireAdmin, eventController.createEvent);
 router.get('/', authenticate, eventController.listUpcomingEvents);
+router.put('/:id', authenticate, requireAdmin, eventController.updateEvent);
 
 module.exports = router;

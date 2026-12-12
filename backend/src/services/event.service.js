@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const Event = require('../models/event.model');
 const AppError = require('../utils/app-error');
 
@@ -44,4 +45,36 @@ async function listUpcomingEvents() {
   return events;
 }
 
-module.exports = { createEvent, listUpcomingEvents };
+// Find one event by id, or throw 404.
+async function findEventById(id) {
+  if (!mongoose.isValidObjectId(id)) {
+    throw new AppError(404, 'Event not found');
+  }
+  const event = await Event.findById(id);
+  if (!event) {
+    throw new AppError(404, 'Event not found');
+  }
+  return event;
+}
+
+// Change an event. The result must still pass every check.
+async function updateEvent(id, changes) {
+  const event = await findEventById(id);
+
+  // The event as it will look after the changes.
+  const updated = { ...event.toObject(), ...changes };
+  checkEventDetails(updated);
+
+  // Same code is fine for this event, but not for any other event.
+  const codeTaken = await Event.exists({ code: updated.code, _id: { $ne: event._id } });
+  if (codeTaken) {
+    throw new AppError(409, 'Event code is already used');
+  }
+
+  const { code, name, venue, category, date, price, seatsAvailable } = updated;
+  event.set({ code, name, venue, category, date, price, seatsAvailable });
+  await event.save();
+  return event;
+}
+
+module.exports = { createEvent, listUpcomingEvents, updateEvent };
