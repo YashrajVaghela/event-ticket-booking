@@ -17,6 +17,7 @@ function isNotANumber(value) {
 
 const MAX_PRICE = 1000000;
 const MAX_SEATS = 100000;
+const MAX_IMAGE_URL_LENGTH = 500;
 
 // True for text of 3 to 100 characters that has at least one letter.
 // (So a name like "34" or "!!!" is not accepted.)
@@ -31,6 +32,11 @@ function cleanDetails(details) {
   if (typeof cleaned.code === 'string') cleaned.code = cleaned.code.trim().toUpperCase();
   if (typeof cleaned.name === 'string') cleaned.name = cleaned.name.trim();
   if (typeof cleaned.venue === 'string') cleaned.venue = cleaned.venue.trim();
+  if (typeof cleaned.imageUrl === 'string') {
+    cleaned.imageUrl = cleaned.imageUrl.trim();
+    // Empty text means "no photo".
+    if (cleaned.imageUrl === '') cleaned.imageUrl = undefined;
+  }
   return cleaned;
 }
 
@@ -43,7 +49,7 @@ function checkDateIsInFuture(date) {
 
 // Throw a clear error if any event detail is missing or wrong.
 function checkEventDetails(details) {
-  const { code, name, venue, category, date, price, seatsAvailable } = details;
+  const { code, name, venue, category, date, price, seatsAvailable, imageUrl } = details;
 
   if (!code || !name || !venue || !category || !date ||
       price === undefined || seatsAvailable === undefined) {
@@ -75,6 +81,15 @@ function checkEventDetails(details) {
   }
   if (seatsAvailable > MAX_SEATS) {
     throw new AppError(400, 'Seats can be at most 100,000');
+  }
+  // The image URL is optional. If given, it must be a normal web link.
+  if (imageUrl !== undefined) {
+    if (typeof imageUrl !== 'string' || !/^https?:\/\//i.test(imageUrl)) {
+      throw new AppError(400, 'Image URL must start with http:// or https://');
+    }
+    if (imageUrl.length > MAX_IMAGE_URL_LENGTH) {
+      throw new AppError(400, 'Image URL can be at most 500 characters');
+    }
   }
 }
 
@@ -129,8 +144,8 @@ async function updateEvent(id, changes) {
   }
   await checkCodeIsFree(updated.code, event._id);
 
-  const { code, name, venue, category, date, price, seatsAvailable } = updated;
-  event.set({ code, name, venue, category, date, price, seatsAvailable });
+  const { code, name, venue, category, date, price, seatsAvailable, imageUrl } = updated;
+  event.set({ code, name, venue, category, date, price, seatsAvailable, imageUrl });
   await event.save();
   return event;
 }

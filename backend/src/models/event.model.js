@@ -8,6 +8,7 @@ const eventSchema = new mongoose.Schema({
   date: Date,
   price: Number,
   seatsAvailable: Number,
+  imageUrl: String, // optional photo link; without it the app shows a photo for the category
 });
 
 module.exports = mongoose.model('Event', eventSchema);
