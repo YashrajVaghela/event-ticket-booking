@@ -5,7 +5,8 @@ const connectDatabase = require('../src/db');
 let testServer;
 
 beforeAll(async () => {
-  testServer = await MongoMemoryServer.create();
+  // 60 seconds to start, like the other tests: when many test files start at once, it can be slow.
+  testServer = await MongoMemoryServer.create({ instance: { launchTimeout: 60000 } });
   process.env.MONGO_URI = testServer.getUri('db-test');
 });
 
