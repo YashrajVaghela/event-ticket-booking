@@ -1,4 +1,5 @@
 const express = require('express');
+const cors = require('cors');
 const authRoutes = require('./routes/auth.routes');
 const eventRoutes = require('./routes/event.routes');
 const bookingRoutes = require('./routes/booking.routes');
@@ -6,6 +7,8 @@ const errorHandler = require('./middleware/error-handler');
 
 const app = express();
 
+// Only the frontend address (from .env) may call this API from a browser.
+app.use(cors({ origin: process.env.CLIENT_URL }));
 app.use(express.json());
 
 app.get('/api/health', (req, res) => {
