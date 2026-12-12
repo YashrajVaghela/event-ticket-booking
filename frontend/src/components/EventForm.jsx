@@ -24,6 +24,7 @@ function toFormValues(event) {
 // event: the event to edit, or null to create a new one.
 export default function EventForm({ event, onSave, onCancel, saving }) {
   const [form, setForm] = useState(event ? toFormValues(event) : EMPTY_FORM);
+  const [error, setError] = useState('');
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -31,9 +32,16 @@ export default function EventForm({ event, onSave, onCancel, saving }) {
 
   function handleSubmit(e) {
     e.preventDefault();
+    // The same rule as the backend: an event must be in the future.
+    if (new Date(form.date) <= new Date()) {
+      setError('Event date must be in the future');
+      return;
+    }
+    setError('');
     // Send numbers as numbers and the date as a full date-time.
     onSave({
       ...form,
+      code: form.code.trim().toUpperCase(),
       date: new Date(form.date).toISOString(),
       price: Number(form.price),
       seatsAvailable: Number(form.seatsAvailable),
@@ -44,15 +52,15 @@ export default function EventForm({ event, onSave, onCancel, saving }) {
     <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <label className="block">
         <span className="mb-1.5 block text-sm font-medium text-slate-300">Event code</span>
-        <input name="code" required placeholder="ROCK-2026" value={form.code} onChange={handleChange} className={inputClass} />
+        <input name="code" required placeholder="ROCK-2026" pattern="[A-Za-z0-9\-]{3,20}" title="3 to 20 letters, numbers or dashes" value={form.code} onChange={handleChange} className={inputClass} />
       </label>
       <label className="block">
         <span className="mb-1.5 block text-sm font-medium text-slate-300">Name</span>
-        <input name="name" required value={form.name} onChange={handleChange} className={inputClass} />
+        <input name="name" required minLength="3" maxLength="100" value={form.name} onChange={handleChange} className={inputClass} />
       </label>
       <label className="block">
         <span className="mb-1.5 block text-sm font-medium text-slate-300">Venue</span>
-        <input name="venue" required value={form.venue} onChange={handleChange} className={inputClass} />
+        <input name="venue" required minLength="3" maxLength="100" value={form.venue} onChange={handleChange} className={inputClass} />
       </label>
       <label className="block">
         <span className="mb-1.5 block text-sm font-medium text-slate-300">Category</span>
@@ -64,17 +72,18 @@ export default function EventForm({ event, onSave, onCancel, saving }) {
       </label>
       <label className="block">
         <span className="mb-1.5 block text-sm font-medium text-slate-300">Date and time</span>
-        <input name="date" type="datetime-local" required value={form.date} onChange={handleChange} className={inputClass} />
+        <input name="date" type="datetime-local" required min={toDateTimeInput(new Date())} value={form.date} onChange={handleChange} className={inputClass} />
       </label>
       <label className="block">
         <span className="mb-1.5 block text-sm font-medium text-slate-300">Ticket price (₹)</span>
-        <input name="price" type="number" min="0" required value={form.price} onChange={handleChange} className={inputClass} />
+        <input name="price" type="number" min="0" max="1000000" required value={form.price} onChange={handleChange} className={inputClass} />
       </label>
       <label className="block">
         <span className="mb-1.5 block text-sm font-medium text-slate-300">Seats available</span>
-        <input name="seatsAvailable" type="number" min="0" step="1" required value={form.seatsAvailable} onChange={handleChange} className={inputClass} />
+        <input name="seatsAvailable" type="number" min="0" max="100000" step="1" required value={form.seatsAvailable} onChange={handleChange} className={inputClass} />
       </label>
 
+      {error && <p className="text-sm text-red-400 sm:col-span-2">{error}</p>}
       <div className="flex items-end gap-2">
         <button type="submit" disabled={saving} className={buttonClass + " flex-1"}>
           {saving ? 'Saving...' : event ? 'Save changes' : 'Create event'}
