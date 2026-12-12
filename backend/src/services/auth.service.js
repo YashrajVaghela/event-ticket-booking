@@ -8,6 +8,24 @@ async function register({ name, email, password }) {
   if (!name || !email || !password) {
     throw new AppError(400, 'Name, email and password are required');
   }
+  if (typeof name !== 'string' || typeof email !== 'string' || typeof password !== 'string') {
+    throw new AppError(400, 'Name, email and password must be text');
+  }
+
+  // Remove extra spaces. Email is saved in small letters.
+  name = name.trim();
+  email = email.trim().toLowerCase();
+
+  if (!name) {
+    throw new AppError(400, 'Name, email and password are required');
+  }
+  // Simple shape check: something @ something . something
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new AppError(400, 'Email is not valid');
+  }
+  if (password.length < 6) {
+    throw new AppError(400, 'Password must be at least 6 characters');
+  }
 
   const emailTaken = await User.exists({ email });
   if (emailTaken) {
