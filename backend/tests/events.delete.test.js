@@ -22,6 +22,22 @@ describe('DELETE /api/events/:id', () => {
     expect(await Event.findById(event.id)).toBeNull();
   });
 
+  it('does not delete an event that has confirmed bookings', async () => {
+    const event = await Event.create(sampleEvent({ seatsAvailable: 10 }));
+    await request(app)
+      .post('/api/events/' + event.id + '/book')
+      .set('Authorization', 'Bearer ' + tokenFor('user'))
+      .send({ tickets: 1 });
+
+    const response = await request(app)
+      .delete('/api/events/' + event.id)
+      .set('Authorization', 'Bearer ' + tokenFor('admin'));
+
+    expect(response.status).toBe(409);
+    expect(response.body.message).toBe('This event has bookings, so it cannot be deleted');
+    expect(await Event.findById(event.id)).not.toBeNull();
+  });
+
   it('says when the event does not exist', async () => {
     const response = await request(app)
       .delete('/api/events/64b000000000000000000000')
