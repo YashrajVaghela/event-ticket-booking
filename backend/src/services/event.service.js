@@ -143,4 +143,11 @@ async function searchEvents(filters) {
   return events;
 }
 
-module.exports = { createEvent, listUpcomingEvents, updateEvent, deleteEvent, searchEvents };
+module.exports = {
+  createEvent,
+  listUpcomingEvents,
+  updateEvent,
+  deleteEvent,
+  searchEvents,
+  findEventById,
+};
