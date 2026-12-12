@@ -2,23 +2,13 @@ const request = require('supertest');
 const app = require('../src/app');
 const { startDatabase, clearDatabase, stopDatabase } = require('./helpers/database');
 const { tokenFor } = require('./helpers/tokens');
+const { sampleEvent } = require('./helpers/sample-event');
 
 beforeAll(startDatabase);
 afterEach(clearDatabase);
 afterAll(stopDatabase);
 
-// A date one week from now, so the event is in the future.
-const nextWeek = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-
-const rockNight = {
-  code: 'ROCK-2026',
-  name: 'Rock Night',
-  venue: 'Ahmedabad Arena',
-  category: 'concert',
-  date: nextWeek,
-  price: 500,
-  seatsAvailable: 100,
-};
+const rockNight = sampleEvent();
 
 // Send POST /api/events as an admin.
 function postEvent(details) {
