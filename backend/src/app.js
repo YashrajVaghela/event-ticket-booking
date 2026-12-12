@@ -15,5 +15,11 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/events', eventRoutes);
 app.use('/api/bookings', bookingRoutes);
+
+// No route matched this URL.
+app.use((req, res) => {
+  res.status(404).json({ message: 'Page not found' });
+});
+
 app.use(errorHandler);
 module.exports = app;
