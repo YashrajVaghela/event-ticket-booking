@@ -4,13 +4,10 @@ import { CalendarDays, MapPin, Ticket } from 'lucide-react';
 import client, { getErrorMessage } from '../api/client';
 import { Loading, ErrorMessage, SuccessMessage } from '../components/Status';
 import { buttonClass } from '../components/ui';
-import { formatDate, formatPrice, hasStarted } from '../utils/format';
+import { formatDate, formatPrice } from '../utils/format';
+import { canCancel } from '../utils/booking-rules';
 import EventPhoto from '../components/EventPhoto';
 
-// Cancel is allowed only for a confirmed booking whose event has not started.
-function canCancel(booking) {
-  return booking.status === 'confirmed' && booking.event !== null && !hasStarted(booking.event);
-}
 
 export default function MyBookingsPage() {
   const [bookings, setBookings] = useState([]);

@@ -1,5 +1,6 @@
 import { MapPin, Clock } from 'lucide-react';
-import { formatDayAndTime, formatPrice, hasStarted } from '../utils/format';
+import { formatDayAndTime, formatPrice } from '../utils/format';
+import { bookButton } from '../utils/booking-rules';
 import { categoryIcon } from '../utils/categories';
 import EventPhoto from './EventPhoto';
 import { buttonClass } from './ui';
@@ -7,18 +8,11 @@ import { buttonClass } from './ui';
 // One event, shown with a photo, like a poster, and a Book button.
 export default function EventCard({ event, onBook }) {
   const soldOut = event.seatsAvailable === 0;
-  const started = hasStarted(event);
   const fewLeft = event.seatsAvailable > 0 && event.seatsAvailable <= 10;
   const CategoryIcon = categoryIcon(event.category);
   const date = new Date(event.date);
 
-  // The button text explains why booking is not possible.
-  let buttonText = 'Book now';
-  if (started) {
-    buttonText = 'Started';
-  } else if (soldOut) {
-    buttonText = 'Sold out';
-  }
+  const button = bookButton(event);
 
   return (
     <div className="group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] transition duration-300 hover:-translate-y-1 hover:border-pink-500/40 hover:shadow-2xl hover:shadow-pink-500/10">
@@ -66,8 +60,8 @@ export default function EventCard({ event, onBook }) {
             <p className="text-xs text-slate-500">Tickets from</p>
             <p className="text-lg font-extrabold">{formatPrice(event.price)}</p>
           </div>
-          <button onClick={() => onBook(event)} disabled={soldOut || started} className={buttonClass}>
-            {buttonText}
+          <button onClick={() => onBook(event)} disabled={button.disabled} className={buttonClass}>
+            {button.text}
           </button>
         </div>
       </div>
