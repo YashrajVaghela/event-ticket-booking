@@ -26,14 +26,19 @@ function checkEventDetails(details) {
   }
 }
 
-// Save a new event in the database.
-async function createEvent(details) {
-  checkEventDetails(details);
-
-  const codeTaken = await Event.exists({ code: details.code });
+// Throw 409 if another event already uses this code.
+// "ownEventId" is the event being updated (it may keep its own code), or null when creating.
+async function checkCodeIsFree(code, ownEventId) {
+  const codeTaken = await Event.exists({ code: code, _id: { $ne: ownEventId } });
   if (codeTaken) {
     throw new AppError(409, 'Event code is already used');
   }
+}
+
+// Save a new event in the database.
+async function createEvent(details) {
+  checkEventDetails(details);
+  await checkCodeIsFree(details.code, null);
 
   const event = await Event.create(details);
   return event;
@@ -64,12 +69,7 @@ async function updateEvent(id, changes) {
   // The event as it will look after the changes.
   const updated = { ...event.toObject(), ...changes };
   checkEventDetails(updated);
-
-  // Same code is fine for this event, but not for any other event.
-  const codeTaken = await Event.exists({ code: updated.code, _id: { $ne: event._id } });
-  if (codeTaken) {
-    throw new AppError(409, 'Event code is already used');
-  }
+  await checkCodeIsFree(updated.code, event._id);
 
   const { code, name, venue, category, date, price, seatsAvailable } = updated;
   event.set({ code, name, venue, category, date, price, seatsAvailable });
