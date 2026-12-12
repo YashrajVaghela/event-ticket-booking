@@ -148,7 +148,7 @@ Output of `npm run test:coverage` in `backend/`:
 ------------------------|---------|----------|---------|---------|-------------------
 File                    | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 ------------------------|---------|----------|---------|---------|-------------------
-All files               |   97.59 |    95.86 |     100 |   97.56 |                   
+All files               |   97.67 |    96.17 |     100 |   97.64 |                   
   app.js                |     100 |      100 |     100 |     100 |                   
   db.js                 |   77.77 |      100 |     100 |   77.77 | 18-19             
   auth.controller.js    |     100 |      100 |     100 |     100 |                   
@@ -165,11 +165,11 @@ All files               |   97.59 |    95.86 |     100 |   97.56 |
   event.routes.js       |     100 |      100 |     100 |     100 |                   
   auth.service.js       |     100 |      100 |     100 |     100 |                   
   booking.service.js    |   94.73 |       90 |     100 |   94.73 | 15,88             
-  event.service.js      |   99.03 |    96.62 |     100 |      99 | 163               
+  event.service.js      |   99.12 |    97.02 |     100 |   99.09 | 178               
   app-error.js          |     100 |      100 |     100 |     100 |                   
 ------------------------|---------|----------|---------|---------|-------------------
-Test Suites: 20 passed, 20 total
-Tests:       81 passed, 81 total
+Test Suites: 21 passed, 21 total
+Tests:       89 passed, 89 total
 ```
 
 ## Screenshots
@@ -195,6 +195,7 @@ Tests:       81 passed, 81 total
 - **Update:** an update is merged with the saved event and goes through the same checks as create. An event may keep its own code.
 - **Wrong id format:** an id like `abc` gives 404 "not found", the same as an id that does not exist.
 - **Search:** name and venue match part of the text in any letter case. Special characters in the search text are escaped, so they are searched as plain text.
+- **Event photo:** an admin can add an optional image URL (http or https, up to 500 characters). Without one, or if the link is broken, the app shows a photo for the event's category.
 - **Seats and price:** an event may be created with 0 seats (sold out) and get seats later. Price 0 means a free event.
 - **Delete:** an event with confirmed bookings cannot be deleted (409), so no confirmed booking points to a missing event.
 - **Cancel twice at the same moment:** the status change is atomic (only if still "confirmed"), so seats come back only once.
