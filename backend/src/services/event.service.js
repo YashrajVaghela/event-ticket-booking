@@ -38,4 +38,10 @@ async function createEvent(details) {
   return event;
 }
 
-module.exports = { createEvent };
+// Events that have not started yet, soonest first.
+async function listUpcomingEvents() {
+  const events = await Event.find({ date: { $gt: new Date() } }).sort({ date: 1 });
+  return events;
+}
+
+module.exports = { createEvent, listUpcomingEvents };
