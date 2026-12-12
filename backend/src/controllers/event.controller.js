@@ -20,4 +20,9 @@ async function deleteEvent(req, res) {
   res.status(200).json({ message: 'Event deleted' });
 }
 
-module.exports = { createEvent, listUpcomingEvents, updateEvent, deleteEvent };
+async function searchEvents(req, res) {
+  const events = await eventService.searchEvents(req.query);
+  res.status(200).json({ events });
+}
+
+module.exports = { createEvent, listUpcomingEvents, updateEvent, deleteEvent, searchEvents };

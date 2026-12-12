@@ -83,4 +83,53 @@ async function deleteEvent(id) {
   await event.deleteOne();
 }
 
-module.exports = { createEvent, listUpcomingEvents, updateEvent, deleteEvent };
+// Put a "\" before special characters, so a search for "C++" looks for the text "C++".
+function escapeText(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+// Search upcoming events. Every filter is optional.
+// filters: name, venue (part of the text, any case), category,
+// from, to (dates), minPrice, maxPrice (numbers).
+async function searchEvents(filters) {
+  const { name, venue, category, from, to, minPrice, maxPrice } = filters;
+
+  const badDate = (from && isNaN(new Date(from).getTime())) || (to && isNaN(new Date(to).getTime()));
+  const badPrice = (minPrice && isNaN(Number(minPrice))) || (maxPrice && isNaN(Number(maxPrice)));
+  if (badDate || badPrice) {
+    throw new AppError(400, 'Search filters are not valid');
+  }
+
+  // Start with "upcoming only", then add each filter that was given.
+  const query = { date: { $gt: new Date() } };
+
+  if (name) {
+    query.name = { $regex: escapeText(name), $options: 'i' };
+  }
+  if (venue) {
+    query.venue = { $regex: escapeText(venue), $options: 'i' };
+  }
+  if (category) {
+    query.category = category;
+  }
+  if (from) {
+    query.date.$gte = new Date(from);
+  }
+  if (to) {
+    query.date.$lte = new Date(to);
+  }
+  if (minPrice || maxPrice) {
+    query.price = {};
+  }
+  if (minPrice) {
+    query.price.$gte = Number(minPrice);
+  }
+  if (maxPrice) {
+    query.price.$lte = Number(maxPrice);
+  }
+
+  const events = await Event.find(query).sort({ date: 1 });
+  return events;
+}
+
+module.exports = { createEvent, listUpcomingEvents, updateEvent, deleteEvent, searchEvents };

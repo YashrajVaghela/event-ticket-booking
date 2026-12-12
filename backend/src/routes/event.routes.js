@@ -7,6 +7,7 @@ const router = express.Router();
 
 router.post('/', authenticate, requireAdmin, eventController.createEvent);
 router.get('/', authenticate, eventController.listUpcomingEvents);
+router.get('/search', authenticate, eventController.searchEvents);
 router.put('/:id', authenticate, requireAdmin, eventController.updateEvent);
 router.delete('/:id', authenticate, requireAdmin, eventController.deleteEvent);
 
