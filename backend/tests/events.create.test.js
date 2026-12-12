@@ -20,15 +20,68 @@ const rockNight = {
   seatsAvailable: 100,
 };
 
+// Send POST /api/events as an admin.
+function postEvent(details) {
+  return request(app)
+    .post('/api/events')
+    .set('Authorization', 'Bearer ' + tokenFor('admin'))
+    .send(details);
+}
+
 describe('POST /api/events', () => {
   it('lets an admin create an event', async () => {
-    const response = await request(app)
-      .post('/api/events')
-      .set('Authorization', 'Bearer ' + tokenFor('admin'))
-      .send(rockNight);
+    const response = await postEvent(rockNight);
 
     expect(response.status).toBe(201);
     expect(response.body.event.code).toBe('ROCK-2026');
     expect(response.body.event.seatsAvailable).toBe(100);
+  });
+
+  it('does not let a normal user create an event', async () => {
+    const response = await request(app)
+      .post('/api/events')
+      .set('Authorization', 'Bearer ' + tokenFor('user'))
+      .send(rockNight);
+
+    expect(response.status).toBe(403);
+  });
+
+  it('rejects an event with a missing field', async () => {
+    const response = await postEvent({ ...rockNight, name: '' });
+
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe(
+      'Code, name, venue, category, date, price and seats are required'
+    );
+  });
+
+  it('rejects an unknown category', async () => {
+    const response = await postEvent({ ...rockNight, category: 'party' });
+
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe(
+      'Category must be concert, conference, sports or theatre'
+    );
+  });
+
+  it('rejects a wrong date', async () => {
+    const response = await postEvent({ ...rockNight, date: 'not-a-date' });
+
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe('Date is not valid');
+  });
+
+  it('rejects a negative price', async () => {
+    const response = await postEvent({ ...rockNight, price: -10 });
+
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe('Price must be a number, 0 or more');
+  });
+
+  it('rejects seats that are not a whole number', async () => {
+    const response = await postEvent({ ...rockNight, seatsAvailable: 2.5 });
+
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe('Seats must be a whole number, 0 or more');
   });
 });
