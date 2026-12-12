@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const Event = require('../models/event.model');
+const Booking = require('../models/booking.model');
 const AppError = require('../utils/app-error');
 
 const CATEGORIES = ['concert', 'conference', 'sports', 'theatre'];
@@ -88,8 +89,15 @@ async function updateEvent(id, changes) {
 }
 
 // Remove an event, or throw 404 if it does not exist.
+// An event with confirmed bookings is not removed, so no booking points to a missing event.
 async function deleteEvent(id) {
   const event = await findEventById(id);
+
+  const hasBookings = await Booking.exists({ event: event._id, status: 'confirmed' });
+  if (hasBookings) {
+    throw new AppError(409, 'This event has bookings, so it cannot be deleted');
+  }
+
   await event.deleteOne();
 }
 
