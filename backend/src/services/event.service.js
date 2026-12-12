@@ -4,6 +4,16 @@ const AppError = require('../utils/app-error');
 
 const CATEGORIES = ['concert', 'conference', 'sports', 'theatre'];
 
+// True if the value cannot be read as a date.
+function isNotADate(value) {
+  return isNaN(new Date(value).getTime());
+}
+
+// True if the value cannot be read as a number.
+function isNotANumber(value) {
+  return isNaN(Number(value));
+}
+
 // Throw a clear error if any event detail is missing or wrong.
 function checkEventDetails(details) {
   const { code, name, venue, category, date, price, seatsAvailable } = details;
@@ -15,7 +25,7 @@ function checkEventDetails(details) {
   if (!CATEGORIES.includes(category)) {
     throw new AppError(400, 'Category must be concert, conference, sports or theatre');
   }
-  if (isNaN(new Date(date).getTime())) {
+  if (isNotADate(date)) {
     throw new AppError(400, 'Date is not valid');
   }
   if (typeof price !== 'number' || price < 0) {
@@ -94,9 +104,10 @@ function escapeText(text) {
 async function searchEvents(filters) {
   const { name, venue, category, from, to, minPrice, maxPrice } = filters;
 
-  const badDate = (from && isNaN(new Date(from).getTime())) || (to && isNaN(new Date(to).getTime()));
-  const badPrice = (minPrice && isNaN(Number(minPrice))) || (maxPrice && isNaN(Number(maxPrice)));
-  if (badDate || badPrice) {
+  if ((from && isNotADate(from)) || (to && isNotADate(to))) {
+    throw new AppError(400, 'Search filters are not valid');
+  }
+  if ((minPrice && isNotANumber(minPrice)) || (maxPrice && isNotANumber(maxPrice))) {
     throw new AppError(400, 'Search filters are not valid');
   }
 
