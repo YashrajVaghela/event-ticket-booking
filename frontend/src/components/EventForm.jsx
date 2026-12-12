@@ -4,7 +4,7 @@ import { toDateTimeInput } from '../utils/format';
 import { CATEGORIES } from '../utils/categories';
 
 const EMPTY_FORM = {
-  code: '', name: '', venue: '', category: 'concert', date: '', price: '', seatsAvailable: '',
+  code: '', name: '', venue: '', category: 'concert', date: '', price: '', seatsAvailable: '', imageUrl: '',
 };
 
 // Turn a saved event into form values (all strings, as the inputs need).
@@ -17,6 +17,7 @@ function toFormValues(event) {
     date: toDateTimeInput(event.date),
     price: String(event.price),
     seatsAvailable: String(event.seatsAvailable),
+    imageUrl: event.imageUrl || '',
   };
 }
 
@@ -42,6 +43,7 @@ export default function EventForm({ event, onSave, onCancel, saving }) {
     onSave({
       ...form,
       code: form.code.trim().toUpperCase(),
+      imageUrl: form.imageUrl.trim(), // empty means: use the category photo
       date: new Date(form.date).toISOString(),
       price: Number(form.price),
       seatsAvailable: Number(form.seatsAvailable),
@@ -81,6 +83,10 @@ export default function EventForm({ event, onSave, onCancel, saving }) {
       <label className="block">
         <span className="mb-1.5 block text-sm font-medium text-slate-300">Seats available</span>
         <input name="seatsAvailable" type="number" min="0" max="100000" step="1" required value={form.seatsAvailable} onChange={handleChange} className={inputClass} />
+      </label>
+      <label className="block sm:col-span-2">
+        <span className="mb-1.5 block text-sm font-medium text-slate-300">Image URL (optional)</span>
+        <input name="imageUrl" type="url" pattern="https?://.+" maxLength="500" title="A link that starts with http:// or https://" placeholder="https://... (leave empty to use a photo for the category)" value={form.imageUrl} onChange={handleChange} className={inputClass} />
       </label>
 
       {error && <p className="text-sm text-red-400 sm:col-span-2">{error}</p>}

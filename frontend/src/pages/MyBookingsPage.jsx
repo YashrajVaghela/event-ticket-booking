@@ -5,7 +5,7 @@ import client, { getErrorMessage } from '../api/client';
 import { Loading, ErrorMessage, SuccessMessage } from '../components/Status';
 import { buttonClass } from '../components/ui';
 import { formatDate, formatPrice, hasStarted } from '../utils/format';
-import { eventPhoto } from '../utils/categories';
+import { eventPhoto, categoryPhoto } from '../utils/categories';
 
 // Cancel is allowed only for a confirmed booking whose event has not started.
 function canCancel(booking) {
@@ -83,7 +83,7 @@ export default function MyBookingsPage() {
               // A ticket: photo stub on the left, a dashed tear line, details on the right.
               <div key={booking._id} className={'flex overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] ' + (cancelled ? 'opacity-50' : '')}>
                 <div className="relative w-28 shrink-0 sm:w-40">
-                  {event && <img src={eventPhoto(event, 300)} alt={event.name} className="h-full w-full object-cover" />}
+                  {event && <img src={eventPhoto(event, 300)} onError={(e) => { e.currentTarget.src = categoryPhoto(event, 300); }} alt={event.name} className="h-full w-full object-cover" />}
                   <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/55">
                     <span className="text-3xl font-extrabold">{booking.tickets}</span>
                     <span className="text-xs font-semibold tracking-widest uppercase">

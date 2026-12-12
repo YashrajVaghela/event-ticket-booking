@@ -1,6 +1,6 @@
 import { MapPin, Clock } from 'lucide-react';
 import { formatDayAndTime, formatPrice, hasStarted } from '../utils/format';
-import { categoryIcon, eventPhoto } from '../utils/categories';
+import { categoryIcon, eventPhoto, categoryPhoto } from '../utils/categories';
 import { buttonClass } from './ui';
 
 // One event, shown with a photo, like a poster, and a Book button.
@@ -25,6 +25,8 @@ export default function EventCard({ event, onBook }) {
       <div className="relative h-48 overflow-hidden">
         <img
           src={eventPhoto(event, 600)}
+          // If the admin's link is broken, show the category photo instead.
+          onError={(e) => { e.currentTarget.src = categoryPhoto(event, 600); }}
           alt={event.name}
           loading="lazy"
           className={'h-full w-full object-cover transition duration-500 group-hover:scale-105 ' + (soldOut ? 'grayscale' : '')}

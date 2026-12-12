@@ -32,9 +32,15 @@ export function categoryIcon(category) {
   return CATEGORY_INFO[category].icon;
 }
 
-// A photo for an event. The same event always gets the same photo:
-// we add up the letter codes of its event code and pick photo number (sum % count).
+// The photo for an event: the admin's own image link if there is one,
+// otherwise a photo for its category.
 export function eventPhoto(event, width = 800) {
+  return event.imageUrl || categoryPhoto(event, width);
+}
+
+// A photo for the event's category. The same event always gets the same photo:
+// we add up the letter codes of its event code and pick photo number (sum % count).
+export function categoryPhoto(event, width = 800) {
   const photos = CATEGORY_INFO[event.category].photos;
   let sum = 0;
   for (const letter of event.code) {

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Minus, Plus, X, CalendarDays, MapPin } from 'lucide-react';
 import client, { getErrorMessage } from '../api/client';
 import { formatDate, formatPrice } from '../utils/format';
-import { eventPhoto } from '../utils/categories';
+import { eventPhoto, categoryPhoto } from '../utils/categories';
 import { ErrorMessage } from './Status';
 import { buttonClass, secondaryButtonClass } from './ui';
 
@@ -36,7 +36,7 @@ export default function BookingModal({ event, onClose, onBooked }) {
       {/* stopPropagation: a click inside the box must not close it */}
       <div onClick={(e) => e.stopPropagation()} className="w-full max-w-md overflow-hidden rounded-t-3xl border border-white/10 bg-[#12121d] shadow-2xl sm:rounded-3xl">
         <div className="relative h-40">
-          <img src={eventPhoto(event, 800)} alt={event.name} className="h-full w-full object-cover" />
+          <img src={eventPhoto(event, 800)} onError={(e) => { e.currentTarget.src = categoryPhoto(event, 800); }} alt={event.name} className="h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#12121d] via-[#12121d]/40 to-transparent" />
           <button onClick={onClose} title="Close" className="absolute top-3 right-3 rounded-full bg-black/50 p-1.5 hover:bg-black/70">
             <X size={18} />
