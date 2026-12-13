@@ -123,6 +123,8 @@ cd ../frontend
 npm test                  # frontend tests (Vitest + React Testing Library)
 ```
 
+**CI:** GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the backend tests with coverage, the frontend tests and the frontend build on every push to `main`.
+
 ## API
 
 All event and booking routes need the header `Authorization: Bearer <token>`.
@@ -225,7 +227,7 @@ The frontend tests cover the date and price helpers, the rules for the Book and 
 **How I used it**
 - I set up the project and built the login part with Claude explaining each line.
 - For events, bookings and the frontend, Claude Code wrote the code using strict TDD: a failing test first, then the code, then clean-up. I reviewed and tested it. Every commit where AI helped says so in the commit message and has the `Co-authored-by: Claude` trailer.
-- I used Claude Code to deploy the app to Vercel and to write this README.
+- I used Claude Code to deploy the app to Vercel, to set up the GitHub Actions CI and to write this README.
 - The full AI chat history is in the `prompts/` folder.
 
 **What I learned**
