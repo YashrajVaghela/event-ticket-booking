@@ -13,7 +13,7 @@ The backend was built **test-first (TDD)**: every feature has a failing test com
 | Website | https://eventbook-tickets.vercel.app |
 | Backend API | https://eventbook-api.vercel.app/api/health |
 
-Demo accounts:
+Demo accounts (type the password, or copy it without any space at the end):
 
 | Role | Email | Password |
 |---|---|---|
